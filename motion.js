@@ -20,18 +20,15 @@ export const clamp = (x, max = 1) => Math.min(Math.max(0, x), max)
 export const frameAt = ms => Math.min(39, Math.floor(clamp(ms, END) * FPS / 1000))
 const smooth = x => 0.5 - 0.5 * Math.cos(Math.PI * clamp(x))
 
-// Integral of a half-cosine velocity ramp, a constant-speed glide and a long brake.
-// One continuous trajectory from below the sheet to the two fixed markers.
-const launch = 180, brakeAt = 560, brake = SPIN - brakeAt
-const distance = launch / 2 + brakeAt - launch + brake / 2
+// Ramp to speed, cruise, then brake to a stop. Hold the prize for the last 200 ms.
+const launch = 120, brakeAt = 680, arrival = SPIN - 200
+const brake = arrival - brakeAt
+const distance = brakeAt - launch / 2 + brake / 2
 export function travel(ms) {
-  const t = clamp(ms, SPIN)
-  if (t <= 0) return 0
-  if (t >= SPIN) return 1
+  const t = clamp(ms, arrival)
   if (t < launch) return (t - launch * Math.sin(Math.PI * t / launch) / Math.PI) / (2 * distance)
   if (t < brakeAt) return (t - launch / 2) / distance
-  const rest = SPIN - t
-  return 1 - (rest - brake * Math.sin(Math.PI * rest / brake) / Math.PI) / (2 * distance)
+  return 1 - (arrival - t) ** 2 / (2 * brake * distance)
 }
 // Web Animations interpolates plain CSS transforms between these motion points.
 // The same timing curve applies to either screen height and never quantizes the UI to video frames.
@@ -45,10 +42,9 @@ export function sample(ms, reduced = false) {
   const t = ms - ENTRY
   return {
     frame: frameAt(ms),
-    blur: smooth(t / 400),
-    center: smooth((ms - 600) / 480),
+    blur: reduced ? smooth(t / 400) : smooth((t - 80) / 250),
     reel: smooth(t / (reduced ? 300 : 125)),
-    pointers: smooth((t - (reduced ? 30 : 240)) / 200),
+    pointers: reduced ? smooth((t - 30) / 200) : smooth((t - 80) / 160),
     state: ms <= 0 ? 'idle' : ms >= END ? 'finished' : 'active'
   }
 }

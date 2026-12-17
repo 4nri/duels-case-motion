@@ -1,4 +1,4 @@
-import {FPS, ENTRY, SPIN, END, CARDS, words, clamp, sample, reelPath} from './motion.js'
+import {FPS, ENTRY, SPIN, END, CARDS, words, clamp, sample, reelPath} from './motion.js?v=16b'
 
 const find = (q, root = document) => root.querySelector(q)
 const all = (q, root = document) => [...root.querySelectorAll(q)]
@@ -148,8 +148,7 @@ function paint() {
     previousState=point.state
   }
   for(const sp of screens){
-    // Leave the original case lighting intact, then lower foreground contrast behind the reel.
-    sp.art.style.transform='translate3d('+(22*(1-point.center))+'px,0,0)'
+    // Keep the CSS anchor fixed. The render already contains the jump and landing.
     sp.art.style.opacity=String(1-.30*point.blur)
     sp.art.style.filter=point.blur?'blur('+(3.5*point.blur)+'px)':'none'
     sp.gleams.style.opacity=String(point.blur)
