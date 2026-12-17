@@ -5,6 +5,7 @@ const all = (q, root = document) => [...root.querySelectorAll(q)]
 const root = document.documentElement
 const viewer = find('#viewer'), mount = find('#mount'), notice = find('#notice')
 const result = find('#result')
+const reset = find('#reset')
 const narrow = matchMedia('(max-width:759px),(pointer:coarse) and (max-height:520px)')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const nativeTheme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
@@ -56,6 +57,7 @@ function makeScreen(theme) {
     ctx:get('canvas').getContext('2d'),art:get('.case-art'),reel:get('.reel'),pointers:get('.pointers')}
 }
 const screens = ['dark','light'].map(makeScreen)
+reset.onclick = () => stopAt(0)
 // Delegate the moving DOM strips to the browser. Only the case itself uses canvas.
 // Both animations follow the same document timeline, also when a theme is hidden.
 function syncReels() {
@@ -145,6 +147,7 @@ function paint() {
   const phaseChange=previousState!==point.state
   if(phaseChange) {
     root.dataset.state=point.state
+    reset.disabled=point.state==='idle'
     previousState=point.state
   }
   for(const sp of screens){
@@ -161,12 +164,15 @@ function paint() {
   }
   if(phaseChange) result.textContent = point.state==='finished' ? 'Фрибет 5 000' : ''
 }
-function finish() {
+function stopAt(time) {
   cancelAnimationFrame(request)
   playing=false
-  position=END
+  position=time
   syncReels()
   paint()
+}
+function finish() {
+  stopAt(END)
 }
 function tick(now) {
   if(!playing) return

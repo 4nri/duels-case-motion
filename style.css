@@ -16,6 +16,9 @@ button svg{width:18px;height:18px;display:block;stroke:currentColor;fill:none;st
 img{display:block;-webkit-user-drag:none;pointer-events:none}
 .toolbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:15px;min-height:72px;padding:10px clamp(18px,2.4vw,48px);padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid var(--rule)}
 h1{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:600;letter-spacing:-.4px;white-space:nowrap}
+.tools{display:flex;align-items:center;gap:18px}
+#reset{height:42px;padding:0 12px;border-radius:12px;font-size:13px;font-weight:500;white-space:nowrap;background:#25262a;color:#fff}
+#reset:disabled{background:#1b1c1f;color:#86888e;cursor:default}
 .group{display:flex;gap:2px;padding:4px;background:#1e1f22;border-radius:13px;box-shadow:inset 0 0 0 1px #ffffff08}
 .group button{color:#aaaeb6;border-radius:9px;height:32px;padding:0 14px;font-weight:500;white-space:nowrap;font-size:13px}
 .zoom{justify-self:end}
@@ -29,6 +32,7 @@ main{position:relative;min-height:0;overflow:auto;overscroll-behavior:contain;sc
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #notice{position:fixed;top:12%;left:50%;transform:translateX(-50%);padding:10px 20px;border-radius:14px;background:#38393c;box-shadow:0 8px 40px #0005;z-index:10}
 @media (hover:hover) and (pointer:fine){
+ #reset:not(:disabled):hover{background:#393a3f}
  .group button[aria-pressed=false]:hover{background:#ffffff12;color:white}
  .action:not(:disabled):hover{filter:brightness(1.08)}
 }
@@ -38,7 +42,8 @@ main{position:relative;min-height:0;overflow:auto;overscroll-behavior:contain;sc
   .zoom button{padding:0 7px}
   h1{font-size:15px;gap:8px}
 }
-@media(max-width:875px){h1 span{display:none}}
+@media(max-width:1080px){h1 span{display:none}}
+@media(min-width:760px) and (max-width:825px){.tools{gap:7px}.tools h1{display:none}}
 
 /* 393 × 852 artboard. The sheet adapts vertically when used on a phone. */
 .phone{
@@ -103,13 +108,21 @@ main{position:relative;min-height:0;overflow:auto;overscroll-behavior:contain;sc
 .home{position:absolute;bottom:8px;width:144px;height:5px;border-radius:3px;left:125px;background:var(--ink)}
 [data-state=idle] .action:disabled{background:var(--cta);color:var(--faint)}
 @media(max-width:759px),(pointer:coarse) and (max-height:520px){
-  .toolbar{padding:6px 12px;padding-top:max(6px,env(safe-area-inset-top));min-height:54px}
+  .toolbar{display:flex;justify-content:space-between;gap:8px;padding:6px 12px;padding-top:max(6px,env(safe-area-inset-top));min-height:54px}
+  .tools{display:contents}
+  #reset{order:1}
   .toolbar h1 span,.zoom,[data-theme=both]{display:none}
   .toolbar h1 img{width:29px;height:29px}
   .themes button{height:34px;padding-inline:14px}
   main{background:#0e0e10}
   .frame{box-shadow:none}
   .frame,.phone{border-radius:0}
+}
+@media(max-width:415px){.tools h1{display:none}}
+@media(max-width:365px){
+  .toolbar{padding-inline:8px;gap:4px}
+  .themes button{padding-inline:9px;gap:5px}
+  #reset{padding-inline:8px;gap:4px}
 }
 .phone.compact{--head:28px;--axis:calc((var(--h) - var(--head)) / 2 - 10px);--art:calc((var(--h) - var(--head)) / 2 - 37px);--pad:16px}
 .compact .status,.compact .home{display:none}
