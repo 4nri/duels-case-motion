@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru" data-view="both" data-state="idle">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111214">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Открытие кейса · Дуэли</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/case/0.webp" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="stand.js"></script>
+</head>
+<body>
+  <header class="toolbar">
+    <h1><img src="icon.svg" width="32" height="32" alt=""><span>Открытие кейса</span></h1>
+    <div class="group themes" role="group" aria-label="Тема превью">
+      <button data-theme="dark" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20.7 14.5A9 9 0 0 1 9.5 3.3a9 9 0 1 0 11.2 11.2Z"/></svg>Тёмная</button>
+      <button data-theme="light" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>Светлая</button>
+      <button data-theme="both" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 4v16M6 4h6v16H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z" fill="currentColor"/></svg>Обе</button>
+    </div>
+    <div class="group zoom" role="group" aria-label="Масштаб превью">
+      <button data-zoom="fit" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/></svg>Вписать</button>
+      <button data-zoom="1" aria-pressed="false">100%</button>
+      <button data-zoom="1.25" aria-pressed="false">125%</button>
+      <button data-zoom="1.5" aria-pressed="false">150%</button>
+    </div>
+  </header>
+  <main id="viewer" aria-label="Предпросмотр открытия кейса">
+    <div id="mount"></div>
+  </main>
+  <span id="result" class="visually-hidden" role="status"></span>
+  <output id="notice" role="status" hidden></output>
+  <noscript>Для просмотра анимации включите JavaScript.</noscript>
+  <template id="mobile-screen">
+    <section class="frame">
+      <div class="phone">
+        <div class="behind" aria-hidden="true">
+          <img class="cover" data-asset="MasterProfileCover.webp" alt="">
+          <div class="status"><b>9:41</b><img data-asset="Levels.svg" alt=""></div>
+          <div class="topbar"><img data-asset="ChevronLeftSmall.svg" alt=""><span class="word" data-word="17">Лента прогнозов</span><img data-asset="Poll.svg" alt=""><img data-asset="Onboarding.svg" alt=""></div>
+        </div>
+        <div class="sheet">
+          <div class="grip"></div>
+          <div class="texture"><img src="assets/ui/pattern.webp" alt=""></div>
+          <div class="case-art" aria-hidden="true"><div class="gleams"></div><canvas width="720" height="720"></canvas></div>
+          <button class="hit" aria-label="Открыть кейс" disabled></button>
+          <div class="reel" aria-hidden="true">
+            <div class="strip"></div>
+            <div class="pointers">
+              <div class="left"><img data-asset="Vector10.svg" alt=""></div>
+              <div class="right"><img data-asset="Vector9.svg" alt=""></div>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="action" disabled><span class="word" data-word="19">Открыть кейс</span></button>
+            <i class="home"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+  </template>
+</body>
+</html>
