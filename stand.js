@@ -13,18 +13,34 @@ const param = new URLSearchParams(location.search)
 let single = ['dark','light'].includes(param.get('theme')) ? param.get('theme') : nativeTheme
 let desktop = param.has('theme') ? single : 'both'
 let zoom = 'fit', position = 0, playing = false, ready = false, request = 0
-let origin = 0, previousState, currentImage = -1, atlas, sheets = []
+let origin = null, previousState, lastFrame = -1
 let lastPath
+const size = devicePixelRatio > 1.5 ? 1200 : 600
+const base = 'assets/case/fit-'+size
+const video = document.createElement('video')
+video.muted = video.defaultMuted = video.playsInline = true
+video.disablePictureInPicture = video.disableRemotePlayback = true
+video.preload = 'auto'
+const mirror = document.createElement('canvas')
+mirror.width = mirror.height = size
+const ctx = mirror.getContext('2d')
+const lastTime = 39 / FPS
+function applyTheme(frame, theme) {
+  if(frame.classList.contains(theme)) return
+  frame.className = 'frame '+theme
+  frame.setAttribute('aria-label',theme === 'dark' ? 'Тёмная тема' : 'Светлая тема')
+  for(const img of all('[data-asset]',frame)) img.src = 'assets/ui/'+theme+'-'+img.dataset.asset
+}
 const setWord = (el,i) => {
   el.textContent = words[i]
   el.style.setProperty('--row', (-24 * i) + 'px')
 }
-function makeScreen(theme) {
+function makeScreen(theme, media) {
   const frame = find('#mobile-screen').content.firstElementChild.cloneNode(true)
-  frame.classList.add(theme)
-  frame.setAttribute('aria-label',theme === 'dark' ? 'Тёмная тема' : 'Светлая тема')
   const get = selector => find(selector,frame)
-  for(const img of all('[data-asset]',frame)) img.src = 'assets/ui/'+theme+'-'+img.dataset.asset
+  applyTheme(frame,theme)
+  get('.closed').src = base+'.png'
+  get('.case-art').append(media)
   for(const el of all('[data-word]',frame)) setWord(el,+el.dataset.word)
   const strip = get('.strip')
   for(const [id,kind,value] of CARDS) {
@@ -54,16 +70,17 @@ function makeScreen(theme) {
   }
   mount.append(frame)
   return {frame,phone:get('.phone'),strip,gleams,action,hit,actionText:get('.action .word'),
-    ctx:get('canvas').getContext('2d'),art:get('.case-art'),reel:get('.reel'),pointers:get('.pointers')}
+    art:get('.case-art'),reel:get('.reel'),pointers:get('.pointers')}
 }
-const screens = ['dark','light'].map(makeScreen)
+// Keep one inline player mounted through theme changes. The second desktop view
+// mirrors its decoded frame so the two cases cannot drift apart.
+const screens = [makeScreen('dark',video),makeScreen('light',mirror)]
 reset.onclick = () => stopAt(0)
-// Delegate the moving DOM strips to the browser. Only the case itself uses canvas.
-// Both animations follow the same document timeline, also when a theme is hidden.
+// The two DOM strips run on the document timeline at the display refresh rate.
 function syncReels() {
   for(const {spin} of screens) {
     if(!spin) continue
-    if(playing) {
+    if(playing && origin !== null) {
       spin.play()
       spin.startTime=origin
     } else {
@@ -89,6 +106,8 @@ function choose(selector, key, value) {
 function layout() {
   const mobile = narrow.matches
   const mode = mobile ? single : desktop
+  applyTheme(screens[0].frame,mode==='light'?'light':'dark')
+  if(mode!==root.dataset.view) lastFrame=-1
   root.dataset.view = mode
   choose('[data-theme]','theme',mode)
   choose('[data-zoom]','zoom',zoom)
@@ -128,22 +147,24 @@ for(const button of all('[data-zoom]')) button.onclick=()=>{zoom=button.dataset.
 new ResizeObserver(layout).observe(viewer)
 narrow.addEventListener('change',layout)
 reduced.addEventListener('change',layout)
-function drawCase(image) {
-  if (image === currentImage) return
-  const {size,columns,rows} = atlas
-  const sheet = sheets[Math.floor(image/(columns*rows))]
-  if(!sheet) return
-  const x = (image % columns)*size, y = Math.floor(image/columns)%rows*size
-  for(const {ctx} of screens) {
-    ctx.clearRect(0,0,size,size)
-    ctx.drawImage(sheet,x,y,size,size,0,0,size,size)
+function showCase() {
+  if(!playing && !position) {
+    root.removeAttribute('data-video')
+    return
   }
-  currentImage = image
+  if(video.seeking || video.readyState < 2 || !video.currentTime) return
+  root.toggleAttribute('data-video',true)
+  if(root.dataset.view !== 'both') return
+  const frame = Math.floor(video.currentTime * FPS)
+  if(frame===lastFrame) return
+  ctx.clearRect(0,0,size,size)
+  ctx.drawImage(video,0,0)
+  lastFrame = frame
 }
 function paint() {
   const point=sample(position,reduced.matches)
   if(playing) point.state="active"
-  if(atlas) drawCase(atlas.ids[point.frame])
+  showCase()
   const phaseChange=previousState!==point.state
   if(phaseChange) {
     root.dataset.state=point.state
@@ -167,7 +188,13 @@ function paint() {
 function stopAt(time) {
   cancelAnimationFrame(request)
   playing=false
+  origin=null
   position=time
+  video.pause()
+  lastFrame=-1
+  // Keep the decoded last frame on natural completion. Seek there only on skip.
+  if(video.readyState && !time) video.currentTime=0
+  if(video.readyState && time && video.currentTime<lastTime) video.currentTime=lastTime
   syncReels()
   paint()
 }
@@ -176,7 +203,14 @@ function finish() {
 }
 function tick(now) {
   if(!playing) return
-  position=clamp(now-origin,END)
+  // Only release the reel once the case has reached frame 24. A slow video
+  // start or a network stall must not let the prizes overtake the lid.
+  const ms = video.currentTime * 1000
+  if(origin===null && !video.seeking && ms>=ENTRY) {
+    origin=now-ms
+    syncReels()
+  }
+  position=origin===null ? ms : clamp(now-origin,END)
   if(position>=END){finish();return}
   paint()
   request=requestAnimationFrame(tick)
@@ -185,7 +219,11 @@ function begin(){
   if(!ready || playing) return
   position=0
   playing=true
-  origin=document.timeline.currentTime ?? performance.now()
+  origin=null
+  lastFrame=-1
+  root.removeAttribute('data-video')
+  if(video.currentTime) video.currentTime=0
+  video.play().catch(playError)
   syncReels()
   paint()
   request=requestAnimationFrame(tick)
@@ -198,24 +236,25 @@ async function load(path) {
 }
 async function initialize() {
   layout()
+  const apple = !!video.canPlayType('video/quicktime; codecs="hvc1"') ||
+    (navigator.vendor.startsWith('Apple') && !!video.canPlayType('video/mp4; codecs="hvc1"'))
+  video.src = base + (apple ? '.mov' : '.webm')
   const type=load('assets/ui/text.svg').then(()=>root.classList.add('lettering')).catch(()=>{})
-  const response=await fetch('assets/case/index.json')
-  if(!response.ok)throw Error('Missing frame index')
-  atlas=await response.json()
-  if(atlas.fps!==FPS||atlas.ids.length!==40)throw Error('Unexpected frame count')
-  const count=Math.ceil((Math.max(...atlas.ids)+1)/(atlas.rows*atlas.columns))
-  const jobs=Array.from({length:count},async(_,index)=>{
-    sheets[index]=await load('assets/case/'+index+'.webp')
-    if(index===0)drawCase(0)
-  })
-  const pics=all('img',mount).map(img=>img.decode())
-  await Promise.all([...jobs,...pics,type])
+  const pics=all('img:not([data-asset])',mount).map(img=>img.decode())
+  // iOS may defer loading video until the first tap. Never gate that tap on canplay.
+  await Promise.all([...pics,type])
   ready=true
   for (const control of all('.hit,.action')) control.disabled=false
   root.dataset.ready='true'
   paint()
 }
-initialize().catch(error=>{
+function playError(error) {
+  if(error.name==='AbortError' || !playing) return
+  stopAt(0)
+  showError(error)
+}
+function showError(error) {
+  if(!notice.hidden) return
   console.error(error)
   notice.textContent='Не удалось загрузить анимацию. '
   const retry=document.createElement('button')
@@ -223,4 +262,14 @@ initialize().catch(error=>{
   retry.onclick=()=>location.reload()
   notice.append(retry)
   notice.hidden=false
+}
+video.addEventListener('seeked',showCase)
+video.addEventListener('ended',showCase)
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden && playing && video.paused && !video.ended) video.play().catch(playError)
 })
+video.addEventListener('loadedmetadata',()=>{
+  if(!playing && position===END) video.currentTime=lastTime
+})
+video.addEventListener('error',()=>showError(video.error))
+initialize().catch(showError)

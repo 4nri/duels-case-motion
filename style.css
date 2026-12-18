@@ -28,7 +28,7 @@ h1{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:600;lette
 main{position:relative;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#43454b transparent;background-color:#1b1c20;background-image:radial-gradient(circle,#ffffff0e .8px,transparent 1px),radial-gradient(ellipse at center,#25262c,#17181b 90%);background-size:18px 18px,cover}
 #mount{width:max-content;min-width:100%;min-height:100%;display:flex;align-items:center;justify-content:center;gap:var(--gap);padding:var(--edge)}
 .frame{position:relative;overflow:hidden;flex-shrink:0;border-radius:calc(16px * var(--s));width:calc(393px * var(--s));height:calc(var(--h) * var(--s));box-shadow:0 0 0 1px #ffffff27,0 1px 4px #0003,0 12px 40px #0005,0 2px 6px #0002}
-[data-view=light] .dark,[data-view=dark] .light{display:none}
+:root:not([data-view=both]) .frame + .frame{display:none}
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #notice{position:fixed;top:12%;left:50%;transform:translateX(-50%);padding:10px 20px;border-radius:14px;background:#38393c;box-shadow:0 8px 40px #0005;z-index:10}
 @media (hover:hover) and (pointer:fine){
@@ -69,8 +69,11 @@ main{position:relative;min-height:0;overflow:auto;overscroll-behavior:contain;sc
 .light .texture{left:-32.41px;top:calc(var(--art) - 154px);width:458.07px;height:305.38px;mask-image:url(assets/ui/light-Rectangle4.svg);mask-position:16.11px 2.46px}
 .texture img{position:absolute;transform-origin:0 0;transform:matrix(0,1,1,0,0,0);width:477.50px;height:655.05px;top:-36.87%;left:-29.44%}
 .light .texture img{width:530.56px;height:727.81px}
-.case-art{position:absolute;top:calc(var(--art) - 197px);left:16.5px;width:360px;height:360px;transform:translate3d(22px,0,0);pointer-events:none}
-.case-art canvas{position:relative;display:block;width:360px;height:360px}
+.case-art{position:absolute;top:calc(var(--art) - 197px);left:32.5px;width:360px;height:360px;pointer-events:none}
+.case-art :is(.closed,video,canvas){position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
+.case-art :is(video,canvas),[data-video] .closed{opacity:0}
+[data-video] .case-art :is(video,canvas){opacity:1}
+.light .gleams{display:none}
 .gleams{position:absolute;inset:0;opacity:0}
 .gleams img{position:absolute;opacity:.7}
 .gleams img:nth-child(1){left:28px;top:169px;transform:rotate(-25.71deg)}
@@ -127,7 +130,8 @@ main{position:relative;min-height:0;overflow:auto;overscroll-behavior:contain;sc
 .phone.compact{--head:28px;--axis:calc((var(--h) - var(--head)) / 2 - 10px);--art:calc((var(--h) - var(--head)) / 2 - 37px);--pad:16px}
 .compact .status,.compact .home{display:none}
 .compact .actions{padding-top:20px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
-.compact .case-art{top:max(-3px,calc(var(--art) - 200px))}
+.compact .case-art{top:max(0px,calc(var(--art) - 200px))}
+.closeup .case-art{width:min(360px,calc(var(--h) - 78px));height:auto;aspect-ratio:1;inset-inline:32px 0;margin-inline:auto}
 .compact .hit{top:calc(var(--art) - 80px)}
 .phone.closeup{--head:0px;--axis:calc((var(--h) - 72px) / 2)}
 .closeup .behind{display:none}
