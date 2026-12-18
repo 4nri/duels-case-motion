@@ -1,5 +1,6 @@
 // The case is sampled on its original 25 fps exposure grid. The reel runs at display refresh.
 export const FPS = 25
+export const CASE_FRAMES = 35
 export const ENTRY = 23 * 1000 / FPS
 export const SPIN = 2000
 export const END = ENTRY + SPIN
@@ -17,7 +18,7 @@ export const words = [
   'Пропустить анимацию','Открыть кейс','Повторить'
 ]
 export const clamp = (x, max = 1) => Math.min(Math.max(0, x), max)
-export const frameAt = ms => Math.min(39, Math.floor(clamp(ms, END) * FPS / 1000))
+export const frameAt = ms => Math.min(CASE_FRAMES-1, Math.floor(clamp(ms, END) * FPS / 1000))
 const smooth = x => 0.5 - 0.5 * Math.cos(Math.PI * clamp(x))
 
 // Ramp to speed, cruise, then brake to a stop. Hold the prize for the last 200 ms.

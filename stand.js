@@ -1,4 +1,4 @@
-import {FPS, ENTRY, SPIN, END, CARDS, words, clamp, sample, reelPath} from './motion.js?v=16b'
+import {FPS, CASE_FRAMES, ENTRY, SPIN, END, CARDS, words, clamp, sample, reelPath} from './motion.js?v=24'
 
 const find = (q, root = document) => root.querySelector(q)
 const all = (q, root = document) => [...root.querySelectorAll(q)]
@@ -24,7 +24,7 @@ video.preload = 'auto'
 const mirror = document.createElement('canvas')
 mirror.width = mirror.height = size
 const ctx = mirror.getContext('2d')
-const lastTime = 39 / FPS
+const lastTime = (CASE_FRAMES-1) / FPS
 function applyTheme(frame, theme) {
   if(frame.classList.contains(theme)) return
   frame.className = 'frame '+theme
@@ -238,7 +238,7 @@ async function initialize() {
   layout()
   const apple = !!video.canPlayType('video/quicktime; codecs="hvc1"') ||
     (navigator.vendor.startsWith('Apple') && !!video.canPlayType('video/mp4; codecs="hvc1"'))
-  video.src = base + (apple ? '.mov' : '.webm')
+  video.src = base + (apple ? '.mov' : '.webm') + '?v=24'
   const type=load('assets/ui/text.svg').then(()=>root.classList.add('lettering')).catch(()=>{})
   const pics=all('img:not([data-asset])',mount).map(img=>img.decode())
   // iOS may defer loading video until the first tap. Never gate that tap on canplay.
